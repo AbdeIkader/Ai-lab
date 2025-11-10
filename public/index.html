@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant Dashboard</title>
+  <style>
+    /* === GLOBAL === */
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f2f4f8;
+      color: #222;
+    }
+    h1 {
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      background: linear-gradient(90deg, #0078ff, #00b4d8);
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 20px;
+    }
+    section {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      width: 90%;
+      max-width: 900px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease;
+    }
+    section:hover {
+      transform: translateY(-2px);
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+      color: #0078ff;
+      margin-bottom: 10px;
+    }
+
+    /* === CHAT === */
+    #chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    #chat-window {
+      flex: 1;
+      background: #fafafa;
+      padding: 15px;
+      overflow-y: auto;
+    }
+    .msg {
+      max-width: 70%;
+      margin-bottom: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      animation: fadeIn 0.3s ease;
+    }
+    .user {
+      background: #0078ff;
+      color: #fff;
+      align-self: flex-end;
+      margin-left: auto;
+      border-bottom-right-radius: 2px;
+    }
+    .bot {
+      background: #e9ecef;
+      color: #111;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+    #chat-controls {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    #chat-input {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      outline: none;
+      font-size: 1rem;
+    }
+    #chat-btn {
+      background: #0078ff;
+      border: none;
+      color: #fff;
+      padding: 0 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    #chat-btn:hover { background: #005dc1; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === OTHER SECTIONS === */
+    input[type="text"], input[type="email"], input[type="file"], textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+    button {
+      background: #0078ff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    button:hover { background: #005dc1; }
+    pre {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🤖 AI Assistant Dashboard</h1>
+  <main>
+
+    <!-- === CHAT SECTION === -->
+    <section>
+      <h2>💬 Chat with Gemini</h2>
+      <div id="chat-container">
+        <div id="chat-window"></div>
+        <div id="chat-controls">
+          <input type="text" id="chat-input" placeholder="Type a message..." />
+          <button id="chat-btn">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- === IMAGE GENERATION === -->
+    <section>
+      <h2>🎨 Image Generator</h2>
+      <input type="text" id="img-prompt" placeholder="Describe the image..." />
+      <button id="img-btn">Generate</button>
+      <div id="img-result"></div>
+    </section>
+
+    <!-- === RAG UPLOAD === -->
+    <section>
+      <h2>📂 Document Q&A (RAG)</h2>
+      <input type="file" id="rag-file" />
+      <button id="rag-upload-btn">Upload</button>
+      <p id="rag-status"></p>
+      <input type="text" id="rag-question" placeholder="Ask something from uploaded docs..." />
+      <button id="rag-ask-btn">Ask</button>
+      <pre id="rag-answer"></pre>
+    </section>
+
+    <!-- === REMINDER === -->
+    <section>
+      <h2>⏰ Reminder</h2>
+      <input type="text" id="reminder-instruction" placeholder="e.g. remind me to call Ahmed at 3 PM" />
+      <input type="email" id="reminder-email" placeholder="Enter your email" />
+      <button id="reminder-btn">Send Reminder</button>
+      <pre id="reminder-result"></pre>
+    </section>
+
+    <!-- === FINE-TUNE MEMORY === -->
+    <section>
+      <h2>🧠 Fine-Tune Memory</h2>
+      <input type="text" id="fine-input" placeholder="Question" />
+      <input type="text" id="fine-output" placeholder="Expected Answer" />
+      <button id="fine-add-btn">Add Example</button>
+      <hr>
+      <input type="text" id="fine-prompt" placeholder="Ask using memory..." />
+      <button id="fine-ask-btn">Ask</button>
+      <pre id="fine-answer"></pre>
+    </section>
+
+  </main>
+
+  <script>
+    const base = "";
+
+    // === CHAT ===
+    const chatWindow = document.getElementById("chat-window");
+    document.getElementById("chat-btn").onclick = async () => {
+      const input = document.getElementById("chat-input");
+      const content = input.value.trim();
+      if (!content) return;
+      appendMsg(content, "user");
+      input.value = "";
+
+      const res = await fetch(base + "/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content }] })
+      });
+      const data = await res.json();
+      appendMsg(data.reply || "No reply", "bot");
+    };
+
+    function appendMsg(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("msg", sender);
+      msg.textContent = text;
+      chatWindow.appendChild(msg);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // === IMAGE ===
+    document.getElementById("img-btn").onclick = async () => {
+      const prompt = document.getElementById("img-prompt").value.trim();
+      const res = await fetch(base + "/api/image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      const container = document.getElementById("img-result");
+      container.innerHTML = "";
+      if (data.image_base64) {
+        const img = document.createElement("img");
+        img.src = "data:image/png;base64," + data.image_base64;
+        container.appendChild(img);
+      } else {
+        container.textContent = "Image generation failed.";
+      }
+    };
+
+    // === RAG ===
+    document.getElementById("rag-upload-btn").onclick = async () => {
+      const fileInput = document.getElementById("rag-file");
+      if (!fileInput.files.length) return alert("Please select a file");
+      const form = new FormData();
+      form.append("file", fileInput.files[0]);
+      const res = await fetch(base + "/api/rag/upload", { method: "POST", body: form });
+      const data = await res.json();
+      document.getElementById("rag-status").textContent = JSON.stringify(data, null, 2);
+    };
+
+    document.getElementById("rag-ask-btn").onclick = async () => {
+      const q = document.getElementById("rag-question").value.trim();
+      const res = await fetch(base + "/api/rag/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+      });
+      const data = await res.json();
+      document.getElementById("rag-answer").textContent = data.reply;
+    };
+
+    // === REMINDER ===
+    document.getElementById("reminder-btn").onclick = async () => {
+      const instruction = document.getElementById("reminder-instruction").value;
+      const email = document.getElementById("reminder-email").value;
+      const res = await fetch(base + "/api/reminder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ instruction, email })
+      });
+      const data = await res.json();
+      document.getElementById("reminder-result").textContent = JSON.stringify(data, null, 2);
+    };
+
+    // === FINE-TUNE ===
+    document.getElementById("fine-add-btn").onclick = async () => {
+      const input = document.getElementById("fine-input").value;
+      const output = document.getElementById("fine-output").value;
+      const res = await fetch(base + "/api/finetune/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input, output })
+      });
+      const data = await res.json();
+      alert("Example added (" + data.count + ")");
+    };
+
+    document.getElementById("fine-ask-btn").onclick = async () => {
+      const prompt = document.getElementById("fine-prompt").value;
+      const res = await fetch(base + "/api/finetune/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      document.getElementById("fine-answer").textContent = data.reply;
+    };
+  </script>
+</body>
+</html>
